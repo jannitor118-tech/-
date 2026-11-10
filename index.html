@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Математика в криптографії | Інтерактивна лабораторія</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f0f7ff;
+      --bg-card: #ffffff;
+      --bg-card-alt: #f8fafc;
+      --border-color: #bae6fd;
+      --border-strong: #0284c7;
+      --primary: #0284c7;
+      --primary-light: #e0f2fe;
+      --primary-hover: #0369a1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-purple: #7c3aed;
+      --accent-green: #059669;
+      --accent-green-bg: #ecfdf5;
+      --accent-green-border: #6ee7b7;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Fira Code', monospace;
+    }
+
+    /* Усі елементи з гострими кутами */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.6;
+      background-image: 
+        linear-gradient(180deg, #e0f2fe 0%, #f0f7ff 300px);
+      background-attachment: fixed;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem 1.5rem;
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      color: var(--primary-hover);
+      padding: 12px 24px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.06);
+    }
+
+    .tab-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+    }
+
+    /* Main Grid */
+    .algo-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 992px) {
+      .algo-layout {
+        grid-template-columns: 420px 1fr;
+      }
+    }
+
+    /* Panels / Cards */
+    .panel-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      padding: 1.75rem;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.08);
+      position: relative;
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-title span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+    }
+
+    /* Theory & Formulas Box */
+    .formula-banner {
+      background: var(--bg-card-alt);
+      border: 2px dashed #7dd3fc;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .formula-banner .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .formula-math {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      color: var(--primary-hover);
+      font-weight: 700;
+      background: var(--primary-light);
+      border: 1px solid #bae6fd;
+      padding: 6px 10px;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+
+    .formula-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Form Inputs */
+    .input-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .radio-pill-group {
+      display: flex;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .radio-pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .radio-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 2;
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    /* Visualizer / Output Stage */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .speed-control input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Result Banner */
+    .result-box {
+      background: var(--accent-green-bg);
+      border: 2px solid var(--accent-green-border);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green);
+      font-weight: 800;
+    }
+
+    .result-text {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: break-all;
+      letter-spacing: 0.06em;
+      min-height: 2rem;
+    }
+
+    /* Empty state info card */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      border: 2px dashed #93c5fd;
+      background: #f8fafc;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state span {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Steps Stream */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .steps-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .steps-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+    }
+
+    /* Повністю виправлені колонки step-card: адаптивна ширина, текст ніколи не вилазить */
+    .step-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      padding: 0.9rem 1rem;
+      display: grid;
+      grid-template-columns: 78px 1fr 78px;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.25s ease;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: stepAppear 0.35s forwards ease-out;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    @keyframes stepAppear {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-card.active-step {
+      border-color: var(--primary);
+      border-left: 5px solid var(--primary);
+      background: #f0f9ff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+    }
+
+    /* Вхідний бейдж літери */
+    .char-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 6px 4px;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .char-symbol {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .char-index {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+
+    .step-calc {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .calc-formula {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: #1e293b;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .calc-formula .hl-p { color: var(--accent-amber); font-weight: 700; }
+    .calc-formula .hl-k { color: var(--accent-purple); font-weight: 700; }
+    .calc-formula .hl-res { color: var(--primary); font-weight: 800; }
+
+    .calc-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Вихідний бейдж результату */
+    .out-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      padding: 6px 4px;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .out-symbol {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent-green);
+      line-height: 1.2;
+    }
+
+    .out-index {
+      font-size: 0.7rem;
+      color: var(--accent-green);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+
+    /* Alphabet Explorer with Sharp Nodes */
+    .alphabet-tray {
+      margin-top: 2rem;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      padding: 1.25rem;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.06);
+    }
+
+    .alphabet-tray-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .letters-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .letter-node {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 48px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      transition: all 0.2s;
+    }
+
+    .letter-node .l {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .letter-node .n {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .letter-node.highlight-p {
+      border: 2px solid var(--accent-amber);
+      background: #fef3c7;
+    }
+
+    .letter-node.highlight-c {
+      border: 2px solid var(--accent-green);
+      background: #d1fae5;
+    }
+
+    /* RSA special info */
+    .rsa-key-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .rsa-key-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 0.85rem;
+    }
+
+    .rsa-key-box .title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .rsa-key-box.pub .title { color: var(--primary); }
+    .rsa-key-box.priv .title { color: var(--accent-rose); }
+
+    .rsa-key-box .val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Navigation Tabs for Algorithms -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchAlgo('caesar')">
+        1. Шифр Цезаря (C = p + k mod N)
+      </button>
+      <button class="tab-btn" onclick="switchAlgo('vigenere')">
+        2. Шифр Віженера (Cᵢ = Pᵢ + Kᵢ mod N)
+      </button>
+      <button class="tab-btn" onclick="switchAlgo('rsa')">
+        3. RSA (C = Mᵉ mod n)
+      </button>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="algo-layout">
+
+      <!-- LEFT: Controls & Parameters -->
+      <div class="panel-card">
+        <h2 class="panel-title">
+          <span></span> Параметри алгоритму
+        </h2>
+
+        <!-- Formula display box -->
+        <div class="formula-banner" id="formulaBanner">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Mode: Encrypt / Decrypt -->
+        <div class="input-group">
+          <label>Режим роботи</label>
+          <div class="radio-pill-group">
+            <div class="radio-pill active" id="modeEnc" onclick="setMode('enc')">Шифрування (Encrypt)</div>
+            <div class="radio-pill" id="modeDec" onclick="setMode('dec')">Дешифрування (Decrypt)</div>
+          </div>
+        </div>
+
+        <!-- Alphabet Selector -->
+        <div class="input-group" id="alphabetGroup">
+          <label>Алфавіт (Модуль N)</label>
+          <div class="radio-pill-group">
+            <div class="radio-pill active" id="alphaUk" onclick="setAlphabet('uk')">Український (N=33)</div>
+            <div class="radio-pill" id="alphaEn" onclick="setAlphabet('en')">English (N=26)</div>
+          </div>
+        </div>
+
+        <!-- Text Input -->
+        <div class="input-group">
+          <label for="plainInput">Вхідний текст</label>
+          <input type="text" id="plainInput" class="input-field" value="КРИПТОГРАФІЯ" placeholder="Введіть текст..." oninput="onInputChanged()">
+        </div>
+
+        <!-- Caesar Parameters -->
+        <div id="caesarControls">
+          <div class="input-group">
+            <label for="caesarKey">Зсув ключа (k): <span id="caesarKeyVal" style="color: var(--primary);">3</span></label>
+            <input type="range" id="caesarKey" min="1" max="32" value="3" class="input-field" style="padding: 0;" oninput="updateCaesarKey(this.value)">
+          </div>
+        </div>
+
+        <!-- Vigenere Parameters -->
+        <div id="vigenereControls" style="display: none;">
+          <div class="input-group">
+            <label for="vigenereKey">Секретне слово-ключ (K)</label>
+            <input type="text" id="vigenereKey" class="input-field" value="МОВА" placeholder="Введіть ключ..." oninput="onInputChanged()">
+          </div>
+        </div>
+
+        <!-- RSA Parameters -->
+        <div id="rsaControls" style="display: none;">
+          <div class="rsa-key-cards">
+            <div class="rsa-key-box pub">
+              <div class="title">Відкритий ключ (e, n)</div>
+              <div class="val" id="rsaPubKey">(5, 119)</div>
+            </div>
+            <div class="rsa-key-box priv">
+              <div class="title">Приватний ключ (d, n)</div>
+              <div class="val" id="rsaPrivKey">(77, 119)</div>
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label>Просте p</label>
+              <input type="number" id="rsaP" class="input-field" value="7" onchange="generateRSAKeys()">
+            </div>
+            <div class="input-group">
+              <label>Просте q</label>
+              <input type="number" id="rsaQ" class="input-field" value="17" onchange="generateRSAKeys()">
+            </div>
+          </div>
+          <p class="formula-desc" id="rsaEulerDesc" style="margin-bottom: 1rem; color: var(--accent-purple); font-weight: 600;">
+            n = 7 × 17 = 119 | φ(n) = (7-1)(17-1) = 96
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnPlay" onclick="toggleAutoPlay()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Запустити обчислення
+          </button>
+          <button class="btn btn-secondary" onclick="manualStepForward()">
+            +1 Крок
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Step-by-step visual stream -->
+      <div class="panel-card">
+        <div class="status-bar">
+          <h2 class="panel-title" style="margin-bottom: 0;">
+            <span></span> Покроковий перехід через формули
+          </h2>
+          <div class="speed-control">
+            <span>Швидкість:</span>
+            <input type="range" id="speedRange" min="100" max="1500" step="100" value="600">
+          </div>
+        </div>
+
+        <!-- Total Result Output -->
+        <div class="result-box" id="resultBox">
+          <div class="result-label" id="resultLabel">Результат шифрування</div>
+          <div class="result-text" id="finalResultText">—</div>
+        </div>
+
+        <!-- Dynamic calculation cards stream -->
+        <div class="steps-container" id="stepsStream">
+          <!-- Placeholder or step cards -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Alphabet Ruler & Visualizer -->
+    <div class="alphabet-tray" id="alphabetTray">
+      <div class="alphabet-tray-title">
+        <span>Алфавітна лінійка індексів (p ∈ {0 .. N-1})</span>
+        <span id="alphaStats" style="color: var(--primary);">N = 33 літери</span>
+      </div>
+      <div class="letters-scroll" id="alphabetRuler">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Alphabets
+    const ALPHABETS = {
+      uk: "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ",
+      en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    };
+
+    let currentAlgo = 'caesar';
+    let currentMode = 'enc'; // 'enc' | 'dec'
+    let currentLang = 'uk';
+
+    // RSA internal state
+    let rsaState = {
+      p: 7,
+      q: 17,
+      n: 119,
+      phi: 96,
+      e: 5,
+      d: 77
+    };
+
+    // Animation & Stepping state
+    let animationTimer = null;
+    let stepIndex = 0;
+    let currentStepsData = [];
+    let isPlaying = false;
+    let isComputedStarted = false;
+
+    // Formula info templates
+    const ALGO_INFO = {
+      caesar: {
+        title: "ШИФР ЦЕЗАРЯ",
+        encFormula: "C = (p + k) mod N",
+        decFormula: "P = (c - k) mod N",
+        desc: "Кожна літера з номером p зміщується на фіксоване k за модулем розміру алфавіту N. Зворотна дія віднімає зсув k."
+      },
+      vigenere: {
+        title: "ШИФР ВІЖЕНЕРА",
+        encFormula: "Cᵢ = (Pᵢ + Kᵢ mod m) mod N",
+        decFormula: "Pᵢ = (Cᵢ - Kᵢ mod m) mod N",
+        desc: "Поліалфавітна підстановка: відкритий текст P зсувається відповідно до циклічно повторюваної літери ключа K."
+      },
+      rsa: {
+        title: "АЛГОРИТМ RSA",
+        encFormula: "C = (Mᵉ) mod n",
+        decFormula: "M = (Cᵈ) mod n",
+        desc: "Асиметричне шифрування на основі теорії чисел та складності факторизації великих чисел. e — відкрита експонента, d — секретна."
+      }
+    };
+
+    function switchAlgo(algo) {
+      currentAlgo = algo;
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', 
+          (algo === 'caesar' && idx === 0) ||
+          (algo === 'vigenere' && idx === 1) ||
+          (algo === 'rsa' && idx === 2)
+        );
+      });
+
+      document.getElementById('caesarControls').style.display = algo === 'caesar' ? 'block' : 'none';
+      document.getElementById('vigenereControls').style.display = algo === 'vigenere' ? 'block' : 'none';
+      document.getElementById('rsaControls').style.display = algo === 'rsa' ? 'block' : 'none';
+      document.getElementById('alphabetGroup').style.display = algo === 'rsa' ? 'none' : 'block';
+      document.getElementById('alphabetTray').style.display = algo === 'rsa' ? 'none' : 'block';
+
+      if (algo === 'rsa') {
+        generateRSAKeys();
+      }
+
+      updateFormulaBanner();
+      resetState();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeEnc').classList.toggle('active', mode === 'enc');
+      document.getElementById('modeDec').classList.toggle('active', mode === 'dec');
+      document.getElementById('resultLabel').innerText = mode === 'enc' ? 'Результат шифрування' : 'Результат дешифрування';
+      updateFormulaBanner();
+      resetState();
+    }
+
+    function setAlphabet(lang) {
+      currentLang = lang;
+      document.getElementById('alphaUk').classList.toggle('active', lang === 'uk');
+      document.getElementById('alphaEn').classList.toggle('active', lang === 'en');
+      
+      const maxK = ALPHABETS[lang].length - 1;
+      document.getElementById('caesarKey').max = maxK;
+      if (parseInt(document.getElementById('caesarKey').value) > maxK) {
+        document.getElementById('caesarKey').value = 3;
+        document.getElementById('caesarKeyVal').innerText = "3";
+      }
+
+      if (lang === 'uk' && document.getElementById('plainInput').value === 'CRYPTOGRAPHY') {
+        document.getElementById('plainInput').value = 'КРИПТОГРАФІЯ';
+        document.getElementById('vigenereKey').value = 'МОВА';
+      } else if (lang === 'en' && document.getElementById('plainInput').value === 'КРИПТОГРАФІЯ') {
+        document.getElementById('plainInput').value = 'CRYPTOGRAPHY';
+        document.getElementById('vigenereKey').value = 'KEY';
+      }
+
+      renderAlphabetRuler();
+      resetState();
+    }
+
+    function updateCaesarKey(val) {
+      document.getElementById('caesarKeyVal').innerText = val;
+      resetState();
+    }
+
+    function updateFormulaBanner() {
+      const info = ALGO_INFO[currentAlgo];
+      const formula = currentMode === 'enc' ? info.encFormula : info.decFormula;
+      document.getElementById('formulaBanner').innerHTML = `
+        <div class="label">${info.title} // ${currentMode === 'enc' ? 'ШИФРУВАННЯ' : 'ДЕШИФРУВАННЯ'}</div>
+        <div class="formula-math">${formula}</div>
+        <div class="formula-desc">${info.desc}</div>
+      `;
+    }
+
+    function renderAlphabetRuler() {
+      const alpha = ALPHABETS[currentLang];
+      const ruler = document.getElementById('alphabetRuler');
+      document.getElementById('alphaStats').innerText = `N = ${alpha.length} літер`;
+      ruler.innerHTML = '';
+
+      for (let i = 0; i < alpha.length; i++) {
+        const node = document.createElement('div');
+        node.className = 'letter-node';
+        node.id = `ruler-node-${i}`;
+        node.innerHTML = `
+          <span class="l">${alpha[i]}</span>
+          <span class="n">${i}</span>
+        `;
+        ruler.appendChild(node);
+      }
+    }
+
+    // Math utilities
+    function gcd(a, b) {
+      while (b !== 0) {
+        let t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    function modInverse(e, phi) {
+      let m0 = phi, y = 0, x = 1;
+      if (phi === 1) return 0;
+      while (e > 1) {
+        let q = Math.floor(e / phi);
+        let t = phi;
+        phi = e % phi;
+        e = t;
+        t = y;
+        y = x - q * y;
+        x = t;
+      }
+      if (x < 0) x += m0;
+      return x;
+    }
+
+    function powerMod(base, exp, mod) {
+      let res = 1;
+      base = base % mod;
+      while (exp > 0) {
+        if (exp % 2 === 1) res = (res * base) % mod;
+        exp = Math.floor(exp / 2);
+        base = (base * base) % mod;
+      }
+      return res;
+    }
+
+    function generateRSAKeys() {
+      const p = parseInt(document.getElementById('rsaP').value) || 7;
+      const q = parseInt(document.getElementById('rsaQ').value) || 17;
+      const n = p * q;
+      const phi = (p - 1) * (q - 1);
+
+      let e = 3;
+      while (e < phi) {
+        if (gcd(e, phi) === 1) break;
+        e += 2;
+      }
+      const d = modInverse(e, phi);
+
+      rsaState = { p, q, n, phi, e, d };
+      document.getElementById('rsaPubKey').innerText = `(e=${e}, n=${n})`;
+      document.getElementById('rsaPrivKey').innerText = `(d=${d}, n=${n})`;
+      document.getElementById('rsaEulerDesc').innerText = `n = ${p} × ${q} = ${n} | φ(n) = (${p}-1)(${q}-1) = ${phi} | d=${d}`;
+      resetState();
+    }
+
+    function onInputChanged() {
+      resetState();
+    }
+
+    // Підготовка кроків для покрокового показу
+    function prepareCalculations() {
+      const text = document.getElementById('plainInput').value.toUpperCase();
+      const alpha = ALPHABETS[currentLang];
+      const N = alpha.length;
+      const steps = [];
+
+      if (currentAlgo === 'caesar') {
+        const k = parseInt(document.getElementById('caesarKey').value);
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const p = alpha.indexOf(char);
+
+          if (p === -1) {
+            steps.push({
+              char,
+              p: '—',
+              calcFormula: `'${char}' не в алфавіті`,
+              calcDesc: 'Символ залишається без змін',
+              outChar: char,
+              outIndex: '—',
+              pIndex: -1,
+              cIndex: -1
+            });
+            continue;
+          }
+
+          let outP, calcStr, descStr;
+          if (currentMode === 'enc') {
+            outP = (p + k) % N;
+            calcStr = `(${p} + ${k}) mod ${N} = <span class="hl-res">${outP}</span>`;
+            descStr = `Літера '${char}' (№ ${p}) + зсув ${k} = '${alpha[outP]}' (№ ${outP})`;
+          } else {
+            outP = (p - k) % N;
+            if (outP < 0) outP += N;
+            calcStr = `(${p} - ${k}) mod ${N} = <span class="hl-res">${outP}</span>`;
+            descStr = `Літера '${char}' (№ ${p}) - зсув ${k} = '${alpha[outP]}' (№ ${outP})`;
+          }
+
+          steps.push({
+            char,
+            p: `№ ${p}`,
+            calcFormula: calcStr,
+            calcDesc: descStr,
+            outChar: alpha[outP],
+            outIndex: `№ ${outP}`,
+            pIndex: p,
+            cIndex: outP
+          });
+        }
+      } 
+      else if (currentAlgo === 'vigenere') {
+        const keyWord = (document.getElementById('vigenereKey').value || 'КЛЮЧ').toUpperCase();
+        let keyIdx = 0;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          const p = alpha.indexOf(char);
+
+          if (p === -1) {
+            steps.push({
+              char,
+              p: '—',
+              calcFormula: `'${char}' не в алфавіті`,
+              calcDesc: 'Символ залишається без змін',
+              outChar: char,
+              outIndex: '—',
+              pIndex: -1,
+              cIndex: -1
+            });
+            continue;
+          }
+
+          const kChar = keyWord[keyIdx % keyWord.length];
+          const k = alpha.indexOf(kChar) !== -1 ? alpha.indexOf(kChar) : 0;
+          keyIdx++;
+
+          let outP, calcStr, descStr;
+          if (currentMode === 'enc') {
+            outP = (p + k) % N;
+            calcStr = `(${p} + <span class="hl-k">${k}</span>) mod ${N} = <span class="hl-res">${outP}</span>`;
+            descStr = `Текст '${char}'(№${p}) + Ключ '${kChar}'(№${k}) = '${alpha[outP]}' (№ ${outP})`;
+          } else {
+            outP = (p - k) % N;
+            if (outP < 0) outP += N;
+            calcStr = `(${p} - <span class="hl-k">${k}</span>) mod ${N} = <span class="hl-res">${outP}</span>`;
+            descStr = `Шифротекст '${char}'(№${p}) - Ключ '${kChar}'(№${k}) = '${alpha[outP]}' (№ ${outP})`;
+          }
+
+          steps.push({
+            char,
+            p: `№ ${p}`,
+            calcFormula: calcStr,
+            calcDesc: descStr,
+            outChar: alpha[outP],
+            outIndex: `№ ${outP}`,
+            pIndex: p,
+            cIndex: outP
+          });
+        }
+      }
+      else if (currentAlgo === 'rsa') {
+        const { n, e, d } = rsaState;
+
+        for (let i = 0; i < text.length; i++) {
+          const char = text[i];
+          let M = char.charCodeAt(0);
+          let demoM = M % n;
+          if (demoM === 0) demoM = 2;
+
+          let outVal, calcStr, descStr, outChar;
+          if (currentMode === 'enc') {
+            outVal = powerMod(demoM, e, n);
+            calcStr = `${demoM}<sup>${e}</sup> mod ${n} = <span class="hl-res">${outVal}</span>`;
+            descStr = `Блок M=${demoM} піднесено до степеня e=${e} mod ${n}`;
+            outChar = `[${outVal}]`;
+          } else {
+            outVal = powerMod(demoM, d, n);
+            calcStr = `${demoM}<sup>${d}</sup> mod ${n} = <span class="hl-res">${outVal}</span>`;
+            descStr = `Шифротекст C=${demoM} піднесено до степеня d=${d} mod ${n}`;
+            outChar = `[${outVal}]`;
+          }
+
+          // Акуратний напис M=... та C=... щоб ніколи не вилазило за межі
+          steps.push({
+            char,
+            p: `M=${demoM}`,
+            calcFormula: calcStr,
+            calcDesc: descStr,
+            outChar: outChar,
+            outIndex: `C=${outVal}`,
+            pIndex: -1,
+            cIndex: -1
+          });
+        }
+      }
+
+      return steps;
+    }
+
+    function resetState() {
+      stopAutoPlay();
+      currentStepsData = prepareCalculations();
+      stepIndex = 0;
+      isComputedStarted = false;
+
+      document.getElementById('finalResultText').innerText = '—';
+      clearRulerHighlights();
+
+      document.getElementById('stepsStream').innerHTML = `
+        <div class="empty-state">
+          <p>Введіть необхідний текст та параметри зліва.</p>
+          <p>Натисніть <span>«Запустити обчислення»</span>, щоб запустити покроковий перехід через формули.</p>
+        </div>
+      `;
+    }
+
+    function clearRulerHighlights() {
+      document.querySelectorAll('.letter-node').forEach(node => {
+        node.className = 'letter-node';
+      });
+    }
+
+    function highlightRuler(pIdx, cIdx) {
+      clearRulerHighlights();
+      if (pIdx >= 0) {
+        const pNode = document.getElementById(`ruler-node-${pIdx}`);
+        if (pNode) pNode.classList.add('highlight-p');
+      }
+      if (cIdx >= 0) {
+        const cNode = document.getElementById(`ruler-node-${cIdx}`);
+        if (cNode) cNode.classList.add('highlight-c');
+      }
+    }
+
+    function stepForward() {
+      if (stepIndex >= currentStepsData.length) {
+        stopAutoPlay();
+        return false;
+      }
+
+      if (!isComputedStarted) {
+        isComputedStarted = true;
+        document.getElementById('stepsStream').innerHTML = '';
+        document.getElementById('finalResultText').innerText = '';
+      }
+
+      const item = currentStepsData[stepIndex];
+      const card = document.createElement('div');
+      card.className = 'step-card active-step';
+      card.innerHTML = `
+        <div class="char-badge">
+          <span class="char-symbol">${item.char}</span>
+          <span class="char-index">${item.p}</span>
+        </div>
+        <div class="step-calc">
+          <div class="calc-formula">${item.calcFormula}</div>
+          <div class="calc-desc">${item.calcDesc}</div>
+        </div>
+        <div class="out-badge">
+          <span class="out-symbol">${item.outChar}</span>
+          <span class="out-index">${item.outIndex}</span>
+        </div>
+      `;
+
+      document.querySelectorAll('.step-card.active-step').forEach(c => c.classList.remove('active-step'));
+
+      const container = document.getElementById('stepsStream');
+      container.appendChild(card);
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const resSpan = document.getElementById('finalResultText');
+      if (currentAlgo === 'rsa') {
+        resSpan.innerText += (resSpan.innerText ? ' ' : '') + item.outChar;
+      } else {
+        resSpan.innerText += item.outChar;
+      }
+
+      highlightRuler(item.pIndex, item.cIndex);
+      stepIndex++;
+
+      if (stepIndex >= currentStepsData.length) {
+        stopAutoPlay();
+      }
+
+      return true;
+    }
+
+    function manualStepForward() {
+      stopAutoPlay();
+      if (stepIndex >= currentStepsData.length) {
+        stepIndex = 0;
+        isComputedStarted = false;
+      }
+      stepForward();
+    }
+
+    function toggleAutoPlay() {
+      if (isPlaying) {
+        stopAutoPlay();
+      } else {
+        startAutoPlay();
+      }
+    }
+
+    function startAutoPlay() {
+      isPlaying = true;
+      document.getElementById('btnPlay').innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        Пауза
+      `;
+
+      if (stepIndex >= currentStepsData.length) {
+        stepIndex = 0;
+        isComputedStarted = false;
+        clearRulerHighlights();
+      }
+
+      const runInterval = () => {
+        if (!isPlaying) return;
+        const speed = 1600 - parseInt(document.getElementById('speedRange').value);
+        if (!stepForward()) {
+          stopAutoPlay();
+          return;
+        }
+        animationTimer = setTimeout(runInterval, speed);
+      };
+
+      runInterval();
+    }
+
+    function stopAutoPlay() {
+      isPlaying = false;
+      if (animationTimer) {
+        clearTimeout(animationTimer);
+        animationTimer = null;
+      }
+      document.getElementById('btnPlay').innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Запустити обчислення
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAlphabetRuler();
+      updateFormulaBanner();
+      resetState();
+    });
+  </script>
+</body>
+</html>
