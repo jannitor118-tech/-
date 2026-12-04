@@ -113,27 +113,6 @@
       margin-bottom: 12px;
     }
 
-    .theorem {
-      border: 1px solid var(--ink);
-      background: #f8f3e8;
-      padding: 10px 12px;
-      margin-bottom: 14px;
-    }
-    .theorem .th-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--rust);
-      margin-bottom: 2px;
-    }
-    .theorem .math {
-      font-family: var(--mono);
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin: 2px 0 6px;
-    }
-    .theorem p { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
-
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -346,7 +325,6 @@
       <main class="workspace">
         <h2 class="algo-name" id="algoTitle">Шифр Цезаря</h2>
         <div class="algo-type" id="algoType">Моноалфавітна підстановка</div>
-        <div class="theorem" id="formulaBox"></div>
 
         <div class="controls">
           <div class="field">
@@ -594,11 +572,6 @@
       const info = ALGO[currentAlgo];
       $("algoTitle").textContent = info.title;
       $("algoType").textContent = info.type;
-      const f = currentMode === "enc" ? info.enc : info.dec;
-      $("formulaBox").innerHTML =
-        `<div class="th-label">${esc(info.title)} · ${currentMode === "enc" ? "шифрування" : "розшифрування"}</div>` +
-        `<div class="math">${esc(f)}</div>` +
-        `<p>${esc(info.desc)}</p>`;
       $("resultLabel").textContent = currentMode === "enc" ? "Результат шифрування" : "Результат розшифрування";
       $("plainLabel").textContent = currentMode === "enc" ? "Відкритий текст" : "Шифротекст";
 
